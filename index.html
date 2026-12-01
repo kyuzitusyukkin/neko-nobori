@@ -131,15 +131,12 @@ html,body{margin:0;height:100%;background:#231C45;overflow:hidden;overscroll-beh
     <div role="dialog" aria-label="結果" style="position: relative; width: 100%; background: {{t.bg}}; border-radius: 22px; padding: 22px 20px 18px 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; animation: cc-pop 0.25s ease-out">
       <div style="font-size: 15px; font-weight: 700; color: {{t.sub}}">{{overMsg}}</div>
       <canvas ref="{{bigRef}}" width="200" height="180" aria-label="{{topFatName}}" style="width: 100px; height: 90px"></canvas>
-      <div style="font-size: 13px; color: {{t.sub}}">のぼった高さ <b style="color: {{t.ink}}">{{height}}m</b>　・　おさかな <b style="color: {{t.ink}}">{{fish}}</b>匹</div>
-      <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 16px; border-radius: 14px; background: {{t.surface}}">
-        <div style="font-size: 13px; color: {{t.sub}}">さいだいの体型 <b style="font-size: 16px; color: {{t.ink}}">{{topFatName}}</b>（{{topFatStep}}）</div>
-        <div role="img" aria-label="さいだいの体型 {{topFatStep}}" style="display: flex; gap: 3px">
-          <sc-for list="{{topFatSegs}}" as="g" hint-placeholder-count="10"><span style="width: 16px; height: 7px; border-radius: 4px; background: {{g.bg}}"></span></sc-for>
-        </div>
+      <div style="width: 100%; display: flex; flex-direction: column; border-radius: 14px; background: {{t.surface}}">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; font-size: 13.5px"><span style="color: {{t.sub}}">のぼった高さ</span><b style="font-size: 16px; color: {{t.ink}}; font-variant-numeric: tabular-nums">{{height}}m</b></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; font-size: 13.5px; border-top: 1px solid {{t.border}}"><span style="color: {{t.sub}}">さいだいの体型</span><span><b style="font-size: 16px; color: {{t.ink}}">{{topFatName}}</b><span style="font-size: 12px; color: {{t.sub}}">（{{topFatStep}}）</span></span></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; font-size: 13.5px; border-top: 1px solid {{t.border}}"><span style="color: {{t.sub}}">さいだいコンボ</span><b style="font-size: 16px; color: {{t.ink}}; font-variant-numeric: tabular-nums">{{maxCombo}}</b></div>
       </div>
-      <div style="font-size: 13px; color: {{t.sub}}">さいだいコンボ <b style="color: {{t.ink}}">{{maxCombo}}</b></div>
-      <div style="font-size: 36px; font-weight: 700; font-variant-numeric: tabular-nums">{{score}}</div>
+      <div style="display: flex; flex-direction: column; align-items: center; margin-top: 2px"><span style="font-size: 12.5px; color: {{t.sub}}">スコア</span><span style="font-size: 36px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums">{{score}}</span></div>
       <sc-if value="{{newBest}}" hint-placeholder-val="{{ false }}"><div style="font-size: 12.5px; font-weight: 700; color: #D9A23F">ベスト更新！</div></sc-if>
       <div style="width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); justify-items: center; margin-top: 4px">
         <button aria-label="Instagramで共有" onClick="{{shareIg}}" style="display: flex; flex-direction: column; align-items: center; gap: 4px; border: none; background: none; cursor: pointer; padding: 0">
@@ -194,6 +191,9 @@ const CAT_COLORS = {
   budou: { c0: '#a27cf0', c1: '#4a2a9a', eye: '#ffd3f1', dark: 1, deep: '#d2b8ff' }, ichigo: { c0: '#ff9fcf', c1: '#e0468f', eye: '#fff3c4', dark: 1, deep: '#ffd0e6' },
 };
 const hsvHex = (c) => { const f = (n) => { const k = (n + c.h / 60) % 6; return c.v - c.v * c.s * Math.max(0, Math.min(k, 4 - k, 1)); }; return '#' + [f(5), f(3), f(1)].map((x) => ('0' + Math.round(x * 255).toString(16)).slice(-2)).join(''); };
+// 公開版：遊ぶたびに、ぷにぷにきゃっとソートの猫12匹から1匹えらぶ（しろ＝ハチワレ、ピーチ＝茶トラ）
+const RAND_LOOKS = [['kuro', 'none'], ['shiro', 'hachi'], ['sakura', 'none'], ['lav', 'none'], ['mint', 'none'], ['sora', 'none'], ['peach', 'tora'], ['lemon', 'none'], ['hoshi', 'none'], ['aurora', 'none'], ['budou', 'none'], ['ichigo', 'none']];
+const randCat = () => { const L = RAND_LOOKS[Math.floor(Math.random() * RAND_LOOKS.length)]; return Object.assign({ p: L[1] }, CAT_COLORS[L[0]]); };
 const myCat = () => {
   let v = null; try { v = JSON.parse(window.localStorage.getItem('slimeLook') || 'null'); } catch (e) {}
   if (v && v.c === 'custom' && v.cu && v.cu.a) { const a = v.cu.a; return { c0: hsvHex({ h: a.h, s: a.s * 0.35, v: 1 }), c1: hsvHex(a), eye: '#4b3a8c', deep: hsvHex({ h: a.h, s: Math.min(1, a.s + 0.2), v: a.v * 0.8 }), dark: a.v < 0.5 ? 1 : 0, p: v.p }; }
@@ -227,7 +227,7 @@ const drawCat = (c, r, lv, C, side, t) => {
   c.restore();
   // かべ側の前足（ぷにっとしたしずく）
   c.fillStyle = fill; c.strokeStyle = rim; c.lineWidth = 0.5;
-  [-0.35, 0.4].forEach((dy) => { c.beginPath(); c.ellipse(side * hw * 0.94, hh * dy, r * 0.24, r * 0.17, 0, 0, Math.PI * 2); c.fill(); c.stroke(); });
+  if (side) [-0.35, 0.4].forEach((dy) => { c.beginPath(); c.ellipse(side * hw * 0.94, hh * dy, r * 0.24, r * 0.17, 0, 0, Math.PI * 2); c.fill(); c.stroke(); });
   // 目・鼻（目はふとっても大きさそのまま）
   c.fillStyle = C.eye || '#7ff5d0';
   [-1, 1].forEach((s2) => { c.beginPath(); c.ellipse(s2 * 9.6 * k, -22.8 * k, 3.7 * k, 5.2 * k, 0, 0, Math.PI * 2); c.fill(); });
@@ -442,7 +442,7 @@ class Component extends DCLogic {
     this.reset();
   }
   reset() {
-    this.cat = myCat();
+    this.cat = randCat();   // 遊ぶたびに猫の色・柄をランダムに（公開版）
     this.wy = 0; this.speed = 170; this.time = 0; this.side = -1; this.jump = null; this.fishN = 0; this.slim = 0; this.lv = 0;
     this.objs = []; this.nextWy = 420; this.scoreN = 0; this.dead = false; this.running = false; this.fx = [];
     this._shown = 0; if (this.scoreEl) this.scoreEl.textContent = '0'; this.lastObsSide = 1; this.combo = 0; this.maxCombo = 0; this.maxLv = 0; this.misses = 0; this.missT = -9; this.tut = null; this.bonus = 0; this.comboT = -9; this.drops = []; this._slt = null; this._hudT = null;
@@ -773,7 +773,7 @@ class Component extends DCLogic {
       fats: FATS.map((f, i) => ({ label: `${i * 4}匹〜 ${f}` })),
       tiers: TIERS.map(([p, k], i) => ({ score: p.toLocaleString('ja-JP'), kari: k, line: i ? `1px solid ${t.bg}` : 'none' })), maxKari: TIERS[TIERS.length - 1][1],
       over: S.over, maxCombo: S.maxCombo || 0, overMsg: S.why, reward: S.reward, newBest: S.newBest, height: S.height, fish: S.fish,
-      bigRef: (el) => { if (!el) return; const c = el.getContext('2d'); c.setTransform(SCALE, 0, 0, SCALE, 0, 0); c.clearRect(0, 0, 100, 90); c.save(); c.translate(50, 42); drawCat(c, 22, this.maxLv || 0, this.cat, 1, 0); c.restore(); },
+      bigRef: (el) => { if (!el) return; const c = el.getContext('2d'); c.setTransform(SCALE, 0, 0, SCALE, 0, 0); c.clearRect(0, 0, 100, 90); c.save(); c.translate(50, 42); drawCat(c, 22, this.maxLv || 0, this.cat, 0, 0); c.restore(); },
       shareIg: () => this.shareRes('ig'), shareTw: () => this.shareRes('tw'), shareAny: () => this.shareRes('any'), shareDl: () => this.shareRes('dl'), resSaved: !!S.resSaved,
       restart: () => { this.reset(); this.setState({ misses: 0, combo: 0, tutMsg: '', tutTap: '', paid: false, score: 0, over: false, fly: false, reward: 0, newBest: false, lv: 0, ready: true }); }
     };
