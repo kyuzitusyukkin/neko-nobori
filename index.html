@@ -168,6 +168,8 @@ html,body{margin:0;height:100%;background:#231C45;overflow:hidden;overscroll-beh
 // ねこのぼり：Chromeの恐竜ゲームを縦にしたもの。猫はキャットタワーを自動でのぼり、タップで左右のかべを行き来して障害物をよける
 // おさかなを食べると点が入るかわりに太っていく（体が大きく・ジャンプがおそくなる）。ねこじゃらしで少しやせる
 const W = 390, H = 752, SCALE = 2, WALL = 22, CAT_Y = 550;   // 画面いっぱい（下のメニューの上まで）。下62pxは情報の帯
+// 共有画像のいちばん上に入れるロゴ（logo.png）
+const LOGO = (() => { try { const im = new Image(); im.src = 'logo.png'; return im; } catch (e) { return {}; } })();
 const FATS = ['ほっそり', 'ふつう', 'まるまる', 'ふくふく', 'もちもち', 'ビッグ', 'スーパービッグ', 'ハイパービッグ', 'ウルトラビッグ', 'うちゅうビッグ'];
 const MAXLV = FATS.length - 1;
 // コンボ：おさかな・ねこじゃらしを取りのがさず続けて取ると、2コンボ目から1コンボごとに+5点（最大+50）
@@ -663,31 +665,45 @@ class Component extends DCLogic {
   }
   // 結果を画像にして共有・保存（スクショと同じ4つ）
   resultCard() {
-    // 結果画面と同じ中身・同じ色の画像にする（猫・のぼった高さ・さいだいの体型・さいだいコンボ・スコア）
+    // 結果画面と同じ中身・同じ色の画像にする（ロゴ・猫・のぼった高さ・さいだいの体型・さいだいコンボ・スコア・ハッシュタグ）
     const S = this.state; const m = S.maxLv || 0; const info = this.cardInfo();
-    const Wc = 720, Hc = 960; const cv = document.createElement('canvas'); cv.width = Wc; cv.height = Hc;
+    const Wc = 720, Hc = 1030; const cv = document.createElement('canvas'); cv.width = Wc; cv.height = Hc;
     const c = cv.getContext('2d'); const F = "'Zen Maru Gothic', sans-serif";
     const bg = c.createLinearGradient(0, 0, 0, Hc); bg.addColorStop(0, '#0b0b26'); bg.addColorStop(0.5, '#1d1640'); bg.addColorStop(1, '#2b1d4f'); c.fillStyle = bg; c.fillRect(0, 0, Wc, Hc);
-    c.fillStyle = 'rgba(255,255,255,0.5)'; [[90, 80, 2], [640, 130, 1.6], [600, 880, 2], [70, 700, 1.4], [660, 520, 1.2], [140, 420, 1.2]].forEach(([x, y, r]) => { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); });
+    c.fillStyle = 'rgba(255,255,255,0.5)'; [[90, 80, 2], [640, 130, 1.6], [600, 930, 2], [70, 760, 1.4], [660, 560, 1.2], [140, 460, 1.2]].forEach(([x, y, r]) => { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); });
     c.fillStyle = '#1a1438'; c.strokeStyle = 'rgba(255,210,245,0.38)'; c.lineWidth = 2; c.beginPath(); c.roundRect(40, 40, Wc - 80, Hc - 80, 44); c.fill(); c.stroke();
     c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-    c.fillStyle = '#F3EEFF'; c.font = `700 44px ${F}`; c.fillText(info.title, Wc / 2, 122);
-    c.save(); c.translate(Wc / 2, 268); c.scale(3, 3); info.draw(c); c.restore();
+    // ロゴ（読みこめていないときは出さない）
+    if (LOGO.complete && LOGO.naturalWidth) { const lw = 210, lh = lw * LOGO.naturalHeight / LOGO.naturalWidth; c.drawImage(LOGO, 40 + 22, 58, lw, lh); }   // ロゴは左上に小さく
+    // 猫のまわりのキラキラ：スコアが高いほど数が増えて、色も豪華に（100点ごとに1つ、最大12こ。600点から金色まじり、1000点から後ろが光る）
+    { const sc = Number(info.score) || 0; const n = Math.max(2, Math.min(12, 2 + Math.floor(sc / 100))); const cy = 300;
+      if (sc >= 1000) { const g = c.createRadialGradient(Wc / 2, cy, 40, Wc / 2, cy, 200); g.addColorStop(0, 'rgba(255,214,240,0.35)'); g.addColorStop(1, 'rgba(166,255,240,0)'); c.fillStyle = g; c.beginPath(); c.arc(Wc / 2, cy, 200, 0, Math.PI * 2); c.fill(); }
+      const SP = [[-150, -40, 1], [150, -10, 0.9], [-120, 70, 0.7], [125, 85, 0.8], [-190, 20, 0.55], [190, 50, 0.6], [-95, -95, 0.6], [100, -95, 0.65], [-165, 110, 0.5], [170, -75, 0.5], [-60, 120, 0.45], [60, 125, 0.5]];
+      const COL = ['#ffd3f1', '#c4fbef', '#d6dbff', '#ffd3f1', '#c4fbef', '#d6dbff'];
+      const fx = Math.max(1, fatW(m) / 1.3);   // 太った猫ほど、キラキラを外側に
+      for (let i = 0; i < n; i++) { const [dx, dy, k] = SP[i]; const x = Wc / 2 + dx * fx, y = cy + dy, R = 22 * k * (sc >= 600 ? 1.15 : 1);
+        c.fillStyle = sc >= 600 && i % 3 === 0 ? '#FFE9A0' : COL[i % COL.length]; c.globalAlpha = 0.95;
+        c.beginPath(); c.moveTo(x, y - R); c.quadraticCurveTo(x + R * 0.16, y - R * 0.16, x + R, y); c.quadraticCurveTo(x + R * 0.16, y + R * 0.16, x, y + R); c.quadraticCurveTo(x - R * 0.16, y + R * 0.16, x - R, y); c.quadraticCurveTo(x - R * 0.16, y - R * 0.16, x, y - R); c.fill();
+        c.globalAlpha = 0.6; c.fillStyle = '#FFFFFF'; c.beginPath(); c.arc(x, y, R * 0.18, 0, Math.PI * 2); c.fill(); }
+      c.globalAlpha = 1; }
+    c.save(); c.translate(Wc / 2, 300); c.scale(3, 3); info.draw(c); c.restore();
     // 3行の表
-    const tx = 90, tw = Wc - 180, ty = 410, rh = 92;
+    const tx = 90, tw = Wc - 180, ty = 440, rh = 92;
     c.fillStyle = 'rgba(255,255,255,0.10)'; c.beginPath(); c.roundRect(tx, ty, tw, rh * 3, 28); c.fill();
     c.strokeStyle = 'rgba(255,210,245,0.38)'; c.lineWidth = 2; [1, 2].forEach((i) => { c.beginPath(); c.moveTo(tx, ty + rh * i); c.lineTo(tx + tw, ty + rh * i); c.stroke(); });
     const rows = [['のぼった高さ', `${S.height || 0}m`, ''], ['さいだいの体型', FATS[m], `（${m + 1}/${FATS.length}）`], ['さいだいコンボ', String(S.maxCombo || 0), '']];
     rows.forEach(([k, v, sub], i) => {
       const y = ty + rh * i + rh / 2 + 12;
-      c.textAlign = 'left'; c.fillStyle = '#C9C0EC'; c.font = `500 30px ${F}`; c.fillText(k, tx + 34, y);
+      c.textAlign = 'left'; c.fillStyle = '#C9C0EC'; c.font = `500 30px ${F}`; c.fillText(k, tx + 34, y); const kw = c.measureText(k).width;
       c.textAlign = 'right'; let x = tx + tw - 34;
       if (sub) { c.fillStyle = '#C9C0EC'; c.font = `500 24px ${F}`; c.fillText(sub, x, y); x -= c.measureText(sub).width + 4; }
-      c.fillStyle = '#F3EEFF'; c.font = `700 36px ${F}`; c.fillText(v, x, y);
+      // 長い体型の名前（ハイパービッグなど）は、左の文字にかぶらないよう小さくする
+      let fs = 36; c.font = `700 ${fs}px ${F}`; const room = x - (tx + 34 + kw + 18); while (fs > 20 && c.measureText(v).width > room) { fs -= 2; c.font = `700 ${fs}px ${F}`; }
+      c.fillStyle = '#F3EEFF'; c.fillText(v, x, y);
     });
-    c.textAlign = 'center'; c.fillStyle = '#C9C0EC'; c.font = `500 28px ${F}`; c.fillText('スコア', Wc / 2, 752);
-    c.fillStyle = '#F3EEFF'; c.font = `700 104px ${F}`; c.fillText(Number(info.score).toLocaleString(), Wc / 2, 848);
-    c.fillStyle = '#9D98A6'; c.font = `700 22px ${F}`; c.fillText('#ぷにぷにきゃっとジャンプ', Wc / 2, 900);
+    c.textAlign = 'center'; c.fillStyle = '#C9C0EC'; c.font = `500 28px ${F}`; c.fillText('スコア', Wc / 2, 780);
+    c.fillStyle = '#F3EEFF'; c.font = `700 104px ${F}`; c.fillText(Number(info.score).toLocaleString(), Wc / 2, 876);
+    c.fillStyle = '#9D98A6'; c.font = `700 24px ${F}`; c.fillText('#' + info.title, Wc / 2, 956);
     return cv;
   }
   shareRes(where) {
