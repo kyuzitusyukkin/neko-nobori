@@ -82,7 +82,7 @@ html,body{margin:0;height:100%;background:#231C45;overflow:hidden;overscroll-beh
       </div>
       <div style="display: flex; flex-direction: column; align-items: center; gap: 1px">
         <span style="font-size: 11px; font-weight: 700; opacity: 0.85">スコア</span>
-        <span style="font-size: 20px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums">{{score}}</span>
+        <span ref="{{scoreRef}}" style="font-size: 20px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums">{{score}}</span>
       </div>
       <div style="display: flex; flex-direction: column; align-items: center; gap: 1px">
         <span style="font-size: 11px; font-weight: 700; opacity: 0.85">ベスト</span>
@@ -445,12 +445,12 @@ class Component extends DCLogic {
     this.cat = myCat();
     this.wy = 0; this.speed = 170; this.time = 0; this.side = -1; this.jump = null; this.fishN = 0; this.slim = 0; this.lv = 0;
     this.objs = []; this.nextWy = 420; this.scoreN = 0; this.dead = false; this.running = false; this.fx = [];
-    this.lastObsSide = 1; this.combo = 0; this.maxCombo = 0; this.maxLv = 0; this.misses = 0; this.missT = -9; this.tut = null; this.bonus = 0; this.comboT = -9; this.drops = []; this._slt = null; this._hudT = null;
+    this._shown = 0; if (this.scoreEl) this.scoreEl.textContent = '0'; this.lastObsSide = 1; this.combo = 0; this.maxCombo = 0; this.maxLv = 0; this.misses = 0; this.missT = -9; this.tut = null; this.bonus = 0; this.comboT = -9; this.drops = []; this._slt = null; this._hudT = null;
   }
   componentDidMount() {
     // BGMはなし（効果音だけ鳴らす）
     this.last = performance.now();
-    const loop = (now) => { this.raf = requestAnimationFrame(loop); const dt = Math.min(0.033, (now - this.last) / 1000); this.last = now; if (this.running && !this.state.help) this.step(dt); this.draw(dt); };
+    const loop = (now) => { this.raf = requestAnimationFrame(loop); const raw = Math.min(0.1, (now - this.last) / 1000); this.sdt = this.sdt ? this.sdt + (raw - this.sdt) * 0.2 : raw; /* 1コマごとの時間のばらつきをならして、スクロールをなめらかに */ const dt = Math.min(0.05, this.sdt); this.last = now; if (this.running && !this.state.help) this.step(dt); this.draw(dt); };
     this.raf = requestAnimationFrame(loop);
     // チャージ画面からもどってきたときに、手もちのカリカリを読みなおす
     this.onKari = () => { try { const k = JSON.parse(window.localStorage.getItem('kari') || 'null'); if (typeof k === 'number' && k !== this.state.kari) this.setState({ kari: k }); } catch (e) {} };
@@ -514,7 +514,9 @@ class Component extends DCLogic {
     const sc = Math.floor(this.wy / 20) + this.fishN * 10 + this.bonus;
     this.scoreN = sc;
     const hudNow = this.lv !== this.state.lv || this.combo !== this.state.combo || this.misses !== this.state.misses;
-    if (hudNow || (sc !== this.state.score && (this._hudT == null || this.time - this._hudT > 0.15))) { this._hudT = this.time; this.setState({ score: sc, lv: this.lv, combo: this.combo, misses: this.misses }); }
+    // スコアの数字は画面全体を描きなおさず、その文字だけ書きかえる（全体の描きなおしでカクつかないように）。レベル・コンボ・Miss が変わったときだけ全体を更新
+    if (hudNow) { this._shown = sc; this.setState({ score: sc, lv: this.lv, combo: this.combo, misses: this.misses }); }
+    else if (sc !== this._shown && this.scoreEl) { this._shown = sc; this.scoreEl.textContent = sc.toLocaleString('ja-JP'); }
   }
   // ---- はじめてのときのチュートリアル（遊びながらおぼえる） ----
   jumpNow() { if (this.jump) return; this.jump = { from: this.side, p: 0 }; this.sfx((a) => a.play('swoosh', a.now(), { v: 0.12, up: true, dur: 0.18 })); }
@@ -759,7 +761,7 @@ class Component extends DCLogic {
       fatSegs: FATS.map((f, i) => ({ bg: i <= S.lv ? ['#ffb8ea', '#ffbdec', '#f5c2f2', '#e0c6fa', '#c9c8ff', '#b9cdff', '#b0dcfb', '#aae8f6', '#a7f3f2', '#a6fff0'][i] : 'rgba(255,255,255,0.2)' })),
       ...(() => { const m = S.maxLv || 0; return { topFatName: FATS[m], topFatStep: `${m + 1}/${FATS.length}`, topFatSegs:FATS.map((f, i) => ({ bg: i <= m ? ['#ffb8ea', '#ffbdec', '#f5c2f2', '#e0c6fa', '#c9c8ff', '#b9cdff', '#b0dcfb', '#aae8f6', '#a7f3f2', '#a6fff0'][i] : 'rgba(255,255,255,0.2)' })) }; })(),
       ready: S.ready,
-      canvasRef: (el) => { this.cv = el; },
+      canvasRef: (el) => { this.cv = el; }, scoreRef: (el) => { this.scoreEl = el; },
       tap: () => {
         if (S.over || S.help) return;
         if (!this.running && !this.dead) { this.audio(); this.running = true; if (!tutDone()) this.tut = { i: 0, s: 0 }; this.setState({ ready: false }); return; }
