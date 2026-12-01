@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#231C45">
-<title>ねこのぼり</title>
+<title>ぷにぷにきゃっとジャンプ</title>
 <meta name="description" content="スライムの猫が、キャットタワーをのぼっていく。タップでジャンプしてトゲをよけ、おさかなを食べて大きく育てよう。">
 <meta name="author" content="otoyogames">
 <meta property="og:type" content="website">
-<meta property="og:title" content="ねこのぼり">
+<meta property="og:title" content="ぷにぷにきゃっとジャンプ">
 <meta property="og:description" content="スライムの猫が、キャットタワーをのぼっていく。タップでジャンプしてトゲをよけ、おさかなを食べて大きく育てよう。">
 <meta property="og:image" content="https://kyuzitusyukkin.github.io/neko-nobori/ogp.jpg">
 <meta property="og:url" content="https://kyuzitusyukkin.github.io/neko-nobori/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ねこのぼり">
+<meta name="twitter:title" content="ぷにぷにきゃっとジャンプ">
 <meta name="twitter:description" content="スライムの猫が、キャットタワーをのぼっていく。タップでジャンプしてトゲをよけ、おさかなを食べて大きく育てよう。">
 <meta name="twitter:image" content="https://kyuzitusyukkin.github.io/neko-nobori/ogp.jpg">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -57,7 +57,7 @@ html,body{margin:0;height:100%;background:#231C45;overflow:hidden;overscroll-beh
 
   <!-- ゲーム（画面いっぱい。下のメニューの上まで） -->
   <div style="position: absolute; left: 0; top: 0; width: 390px; height: 752px; overflow: hidden">
-    <canvas ref="{{canvasRef}}" width="780" height="1504" role="img" aria-label="ねこのぼり。タップで反対のかべにジャンプします" onPointerDown="{{tap}}" style="position: absolute; inset: 0; width: 390px; height: 752px; touch-action: none; cursor: pointer"></canvas>
+    <canvas ref="{{canvasRef}}" width="780" height="1504" role="img" aria-label="ぷにぷにきゃっとジャンプ。タップで反対のかべにジャンプします" onPointerDown="{{tap}}" style="position: absolute; inset: 0; width: 390px; height: 752px; touch-action: none; cursor: pointer"></canvas>
     <sc-if value="{{ready}}" hint-placeholder-val="{{ false }}">
       <div style="position: absolute; left: 0; right: 0; top: 400px; display: flex; justify-content: center; pointer-events: none">
         <span style="font-size: 15px; font-weight: 700; color: #FFFFFF; background: rgba(255,255,255,0.18); border-radius: 18px; padding: 8px 18px">タップでスタート</span>
@@ -687,12 +687,12 @@ class Component extends DCLogic {
     });
     c.textAlign = 'center'; c.fillStyle = '#C9C0EC'; c.font = `500 28px ${F}`; c.fillText('スコア', Wc / 2, 752);
     c.fillStyle = '#F3EEFF'; c.font = `700 104px ${F}`; c.fillText(Number(info.score).toLocaleString(), Wc / 2, 848);
-    c.fillStyle = '#9D98A6'; c.font = `700 22px ${F}`; c.fillText('#ねこアプリ', Wc / 2, 900);
+    c.fillStyle = '#9D98A6'; c.font = `700 22px ${F}`; c.fillText('#ぷにぷにきゃっとジャンプ', Wc / 2, 900);
     return cv;
   }
   shareRes(where) {
     const info = this.cardInfo();
-    const text = `${info.title}で ${Number(info.score).toLocaleString()} 点！ #ねこアプリ`;
+    const text = `${info.title}で ${Number(info.score).toLocaleString()} 点！ #ぷにぷにきゃっとジャンプ`;
     let cv; try { cv = this.resultCard(); } catch (e) { return; }
     if (where === 'dl') {
       const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = info.file; document.body.appendChild(a); a.click(); a.remove();
@@ -709,7 +709,7 @@ class Component extends DCLogic {
   }
   cardInfo() {
     const S = this.state;
-    return { title: 'ねこのぼり', score: S.score, sub: `${S.height}m のぼった・おさかな ${S.fish}匹`, file: 'nekonobori-score.png',
+    return { title: 'ぷにぷにきゃっとジャンプ', score: S.score, sub: `${S.height}m のぼった・おさかな ${S.fish}匹`, file: 'nekonobori-score.png',
       draw: (c) => drawCat(c, 22, this.maxLv || 0, this.cat, 0, 0) };
   }
   payNow(cost) {
